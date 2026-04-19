@@ -1,6 +1,6 @@
 <template>
   <ElDialog
-    v-model="visible"
+    v-model="localVisible"
     :title="isEdit ? '编辑助手模板' : '创建助手模板'"
     width="600px"
     :close-on-click-modal="false"
@@ -96,7 +96,7 @@
     </ElForm>
 
     <template #footer>
-      <ElButton @click="visible = false">取消</ElButton>
+      <ElButton @click="localVisible = false">取消</ElButton>
       <ElButton type="primary" @click="handleSubmit" :loading="submitting">
         {{ isEdit ? '保存修改' : '创建助手' }}
       </ElButton>
@@ -133,6 +133,20 @@ const emit = defineEmits<Emits>()
 
 const formRef = ref<FormInstance>()
 const submitting = ref(false)
+
+const localVisible = ref(false)
+
+watch(
+  () => props.visible,
+  (newVal) => {
+    localVisible.value = newVal
+  },
+  { immediate: true }
+)
+
+watch(localVisible, (newVal) => {
+  emit("update:visible", newVal)
+})
 
 const isEdit = computed(() => !!props.editAgent)
 
