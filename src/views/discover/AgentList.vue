@@ -22,6 +22,9 @@
         @click="handleProviderClick(provider)"
       />
     </div>
+
+    <!-- My Agents Tab Content -->
+    <MyAgentsPage v-if="activeTab === 'my'" />
   </div>
 </template>
 
@@ -34,6 +37,7 @@ import emitter from "@/utils/mitt-bus"
 import AgentCard from "./AgentCard.vue"
 import AgentSkeleton from "./AgentSkeleton.vue"
 import ModelProviderCard from "./ModelProviderCard.vue"
+import MyAgentsPage from "./MyAgentsPage.vue"
 
 interface AgentMeta {
   title: string
