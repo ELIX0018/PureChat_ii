@@ -77,11 +77,15 @@ const allAgents = computed(() => {
 
 const allAvailableTags = computed(() => {
   if (!allAgents.value?.length) return []
-  const tagsSet = new Set<string>()
+  const tagsCountMap = new Map<string, number>()
   allAgents.value.forEach((agent) => {
-    agent.meta.tags?.forEach((tag) => tagsSet.add(tag))
+    agent.meta.tags?.forEach((tag) => {
+      tagsCountMap.set(tag, (tagsCountMap.get(tag) || 0) + 1)
+    })
   })
-  return Array.from(tagsSet).sort()
+  return Array.from(tagsCountMap.entries())
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-CN'))
 })
 
 const filteredAgents = computed(() => {
