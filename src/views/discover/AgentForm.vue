@@ -5,14 +5,16 @@
     width="600px"
     :close-on-click-modal="false"
     @closed="handleClosed"
+    class="agent-form-dialog"
   >
-    <ElForm
-      ref="formRef"
-      :model="form"
-      :rules="rules"
-      label-width="100px"
-      class="agent-form"
-    >
+    <div class="agent-form-wrapper">
+      <ElForm
+        ref="formRef"
+        :model="form"
+        :rules="rules"
+        label-width="100px"
+        class="agent-form"
+      >
       <ElFormItem label="名称" prop="title">
         <ElInput v-model="form.title" placeholder="请输入助手名称" />
       </ElFormItem>
@@ -94,6 +96,7 @@
         </div>
       </ElFormItem>
     </ElForm>
+    </div>
 
     <template #footer>
       <ElButton @click="localVisible = false">取消</ElButton>
@@ -246,6 +249,29 @@ const handleSubmit = async () => {
 </script>
 
 <style lang="scss" scoped>
+.agent-form-wrapper {
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 4px;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--el-scrollbar-bg-color, #c1c1c1);
+    border-radius: 3px;
+
+    &:hover {
+      background-color: var(--el-scrollbar-hover-bg-color, #a8a8a8);
+    }
+  }
+
+  &::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+}
+
 .agent-form {
   padding: 10px 0;
 }

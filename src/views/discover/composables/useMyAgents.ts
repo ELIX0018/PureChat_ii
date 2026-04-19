@@ -32,8 +32,10 @@ function saveToStorage(agents: MyAgent[]): void {
   localStg.set(STORAGE_KEY, agents)
 }
 
+const myAgentsSingleton = ref<MyAgent[]>(loadFromStorage())
+
 export function useMyAgents() {
-  const myAgents = ref<MyAgent[]>(loadFromStorage())
+  const myAgents = myAgentsSingleton
 
   const allAgents = computed(() => myAgents.value)
 
