@@ -100,7 +100,7 @@
     "@types/numeral": "^2.0.5",
     "@types/ua-parser-js": "^0.7.39",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
-    "@typescript-eslint/parser": "^8.0.0",
+    "@typescript-eslint/parser": "^8.58.2",
     "@unocss/preset-icons": "^66.0.0",
     "@unocss/preset-rem-to-px": "^66.0.0",
     "@unocss/preset-uno": "^66.0.0",
