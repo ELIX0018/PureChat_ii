@@ -5,6 +5,12 @@
       <div class="discover-content">
         <div class="discover-layout">
           <TabsWrapper :activeTab="activeTab" @tabChange="handleTabChange" />
+          <TagsFilter
+            v-if="activeTab === 'assistant'"
+            :allTags="allAvailableTags"
+            v-model:selectedTags="selectedTags"
+            @change="handleTagsChange"
+          />
           <AgentList
             :item="filteredAgents"
             :marketData="marketData"
@@ -27,12 +33,14 @@ import { debounce } from "lodash-es"
 import { getPrompt } from "@/service/api"
 import { marketJson } from "@/config/market"
 import { useCache } from "./composables/useCache"
+import { useMyAgents } from "./composables/useMyAgents"
 import { options } from "./utils"
 import AgentCardBanner from "./AgentCardBanner.vue"
 import AgentList from "./AgentList.vue"
 import DiscoverHeader from "./DiscoverHeader.vue"
 import StarMessage from "./StarMessage.vue"
 import TabsWrapper from "./TabsWrapper.vue"
+import TagsFilter from "./TagsFilter.vue"
 
 interface Agent {
   identifier: string
@@ -57,13 +65,33 @@ const searchKeyword = ref("")
 const activeTab = ref(options[0]?.value || "assistant")
 const isLoading = ref(false)
 const error = ref<string | null>(null)
+const selectedTags = ref<string[]>([])
 
 const { set: setCache, get: getCache } = useCache<MarketData>()
+const { myAgents } = useMyAgents()
+
+const allAgents = computed(() => {
+  const marketAgents = marketData.value?.agents || []
+  return [...myAgents.value, ...marketAgents]
+})
+
+const allAvailableTags = computed(() => {
+  if (!allAgents.value?.length) return []
+  const tagsCountMap = new Map<string, number>()
+  allAgents.value.forEach((agent) => {
+    agent.meta.tags?.forEach((tag) => {
+      tagsCountMap.set(tag, (tagsCountMap.get(tag) || 0) + 1)
+    })
+  })
+  return Array.from(tagsCountMap.entries())
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-CN'))
+})
 
 const filteredAgents = computed(() => {
-  if (!marketData.value?.agents) return []
+  if (!allAgents.value?.length) return []
 
-  let agents = marketData.value.agents
+  let agents = allAgents.value
 
   if (searchKeyword.value.trim()) {
     const keyword = searchKeyword.value.toLowerCase()
@@ -75,16 +103,27 @@ const filteredAgents = computed(() => {
     )
   }
 
+  if (selectedTags.value.length > 0) {
+    agents = agents.filter((agent) =>
+      selectedTags.value.some((selectedTag) => agent.meta.tags?.includes(selectedTag))
+    )
+  }
+
   return agents
 })
 
 const handleTabChange = (tabValue: string) => {
   activeTab.value = tabValue
+  selectedTags.value = []
 }
 
 const handleSearch = debounce((keyword: string) => {
   searchKeyword.value = keyword
 }, 300)
+
+const handleTagsChange = (tags: string[]) => {
+  console.log("Selected tags changed:", tags)
+}
 
 const handleAgentClick = (agent: Agent) => {
   console.log("Agent clicked:", agent)

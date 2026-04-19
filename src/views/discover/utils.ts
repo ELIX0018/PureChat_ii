@@ -1,4 +1,4 @@
-import { Bot, BrainCircuit } from "lucide-vue-next"
+import { Bot, BrainCircuit, User } from "lucide-vue-next"
 
 export const options = [
   // {
@@ -25,5 +25,10 @@ export const options = [
     label: "模型服务商",
     value: "model_provider",
     icon: BrainCircuit,
+  },
+  {
+    label: "我的",
+    value: "my",
+    icon: User,
   },
 ]
